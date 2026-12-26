@@ -1,159 +1,161 @@
-# GummyHub — My Department Application
+# My Apps Landing Page
 
-Landing page portal minimalis untuk menggabungkan akses ke beberapa aplikasi departemen (`GummyJay`, `GummyFrog`, `GummyStore`, `GummyAnt`, `GummyMark`, `GummyBat`) dalam satu tampilan bersih, adaptif (Light / Dark mode), dan **100% siap berjalan offline di jaringan intranet kantor**.
+A minimal portal landing page uniting access to multiple department applications (`GummyJay`, `GummyFrog`, `GummyStore`, `GummyAnt`, `GummyMark`, `GummyBat`) in one clean, adaptive interface (Light / Dark mode), **100% ready to run offline on an internal intranet**.
 
-Setiap kotak aplikasi berfungsi sebagai tautan redirect ke masing-masing aplikasi standalone sehingga cache `localStorage`, tab internal, dan versi library tiap proyek tetap terisolasi tanpa bentrok.
+Each application tile acts as a redirect link to its standalone app so `localStorage` caches, internal tabs, and library versions stay completely isolated without conflicts.
 
 ---
 
-## 1. Struktur Folder Utama
+## 1. Key Project Structure
 
 ```text
 .
-├── index.html                  # Tanpa link CDN eksternal
-├── package.json                # Dependencies Tailwind CSS v4 & font offline
-├── vite.config.ts              # Build Vite + plugin @tailwindcss/vite
+├── index.html                  # No external CDN links
+├── package.json                # Local Tailwind CSS v4 & bundled fonts
+├── vite.config.ts              # Vite build + @tailwindcss/vite plugin
 └── src/
-    ├── main.tsx                # Entry React
-    ├── index.css               # Tema CSS adaptif (Light/Dark), dot grid & efek hover
-    ├── App.tsx                 # Grid 3x2 tombol redirect + toggle tema
+    ├── main.tsx                # React entry point
+    ├── index.css               # Adaptive CSS theme (Light/Dark), dot grid & hover spotlight
+    ├── App.tsx                 # 3x2 redirect tile grid + theme toggle
     ├── data/
-    │   └── appsConfig.ts       # Edit nama, deskripsi hover, URL, & warna di sini
+    │   └── appsConfig.ts       # Edit labels, hover descriptions, URLs, & accents here
     └── utils/
-        ├── theme.ts            # Logika tema & sanitasi URL
-        └── theme.test.ts       # Unit test (node:test)
+        ├── theme.ts            # Theme helpers & safe URL sanitizer
+        └── theme.test.ts       # Unit tests (node:test)
 ```
 
 ---
 
-## 2. Mengapa 100% Offline (Tanpa CDN)?
+## 2. Why It Works 100% Offline (Zero CDN)
 
-Proyek ini **tidak memakai CDN** seperti `cdn.tailwindcss.com` atau Google Fonts:
+This project **does not use external CDNs** such as `cdn.tailwindcss.com` or Google Fonts:
 
-- **Tailwind CSS v4** sudah terpasang sebagai paket lokal (`tailwindcss` + `@tailwindcss/vite`) dan dikompilasi menjadi file CSS statis di `dist/assets/`.
-- **Font** (`Bricolage Grotesque` & `Plus Jakarta Sans`) sudah terpasang sebagai paket lokal (`@fontsource/*`) dan ikut ter-bundle ke dalam `dist/assets/` sebagai file `.woff2`.
-- **Ikon** (`lucide-react`) dan **animasi** (`framer-motion`) juga ter-bundle langsung ke dalam JS statis.
+- **Tailwind CSS v4** is installed locally (`tailwindcss` + `@tailwindcss/vite`) and compiled into a static stylesheet inside `dist/assets/`.
+- **Local fonts** (`Bricolage Grotesque` & `Plus Jakarta Sans`) are installed locally via `@fontsource/*` and bundled into `dist/assets/` as `.woff2` files.
+- **Icons** (`lucide-react`) and **animations** (`framer-motion`) are bundled directly into the static JavaScript output.
 
-Saat di-build, folder `dist/` tidak melakukan request ke internet sama sekali.
+Once built, the `dist/` folder makes zero requests to the public internet.
 
-> **Penting:** Jangan menambahkan tag `<link href="https://fonts.googleapis.com/...">` atau `<script src="https://cdn.tailwindcss.com">` ke `index.html`, karena akan gagal dimuat di staging server yang 100% offline.
+> **Important:** Do not add `<link href="https://fonts.googleapis.com/...">` or `<script src="https://cdn.tailwindcss.com">` to `index.html`, as external URLs will fail on an air-gapped intranet server.
 
 ---
 
-## 3. Panduan Install & Download Dependencies (Di Mesin Ber-internet)
+## 3. Installing & Downloading Dependencies (On an Internet-Connected Machine)
 
-Lakukan langkah ini **di laptop / mesin build yang punya koneksi internet**:
+Run these commands on a laptop or build machine with internet access:
 
 ```bash
-# 1. Clone repo dari GitHub
-git clone https://github.com/<username>/<nama-repo>.git
-cd <nama-repo>
+# 1. Clone the repository from GitHub
+git clone https://github.com/<username>/<repo-name>.git
+cd <repo-name>
 
-# 2. Install semua package (termasuk Tailwind CSS v4 & font lokal)
+# 2. Install all packages (including Tailwind CSS v4 & local fonts)
 npm install
 ```
 
-Jika kamu memulai dari repo baru atau memastikan paket Tailwind & font lokal tersedia:
+If setting up a fresh repository and you need to explicitly download Tailwind CSS and local fonts:
 
 ```bash
 npm install tailwindcss @tailwindcss/vite @fontsource/bricolage-grotesque @fontsource/plus-jakarta-sans
 ```
 
-*(Pastikan `package-lock.json` ikut di-commit ke GitHub agar versi package selalu konsisten.)*
+*(Commit `package-lock.json` to GitHub so dependency versions stay consistent.)*
 
 ---
 
-## 4. Panduan Deploy ke Staging Server 100% Offline (Intranet)
+## 4. Deploying to a 100% Offline Staging Server (Intranet)
 
-### Opsi A — Build di Laptop, Upload Folder `dist/` (Paling Direkomendasikan)
+### Option A — Build Online, Copy `dist/` to the Server (Recommended)
 
-Server staging kantor **tidak butuh internet maupun Node.js** dengan cara ini:
+With this approach, your offline staging server **does not need internet access or Node.js**:
 
-1. Di mesin yang punya internet, jalankan:
+1. On an internet-connected machine, run:
    ```bash
    npm run build
    ```
-2. Folder **`dist/`** akan terbentuk berisi file statis (`index.html` dan folder `assets/` berisi CSS, JS, dan font `.woff2`).
-3. Salin isi folder **`dist/`** ke staging server (via SCP, SFTP, atau media transfer internal yang disetujui kantor):
+2. A **`dist/`** folder is generated containing static files (`index.html` and `assets/` with compiled CSS, JS, and `.woff2` fonts).
+3. Transfer the contents of **`dist/`** to your staging server (via SCP, SFTP, or your approved internal transfer method):
    ```bash
-   scp -r dist/* user@server-staging:/var/www/gummyhub/
+   scp -r dist/* user@staging-server:/var/www/my-apps-landing-page/
    ```
-4. Arahkan web server (Nginx / Caddy / Apache / IIS) ke `/var/www/gummyhub/`.
+4. Point your static web server (Nginx / Caddy / Apache / IIS) to `/var/www/my-apps-landing-page/`.
 
-### Opsi B — Jika Staging Server Harus Menjalankan `npm install` / Build Offline
+### Option B — If the Offline Staging Server Must Run `npm install` / Build
 
-Jika kebijakan kantor mewajibkan proses build di dalam server offline:
+If internal policy requires running the build directly on the offline server:
 
-1. Di mesin ber-internet, jalankan `npm ci` lalu arsipkan cache npm atau folder `node_modules` yang sesuai OS/arsitektur server (Linux/Windows):
+1. On an internet-connected machine, populate a local npm cache and archive it with the source files:
    ```bash
-   # Contoh arsip cache npm offline
    npm ci --cache .npm-cache --prefer-offline
-   tar -czf gummyhub-offline-bundle.tar.gz .npm-cache package.json package-lock.json src index.html vite.config.ts tsconfig.json
+   tar -czf my-apps-offline-bundle.tar.gz .npm-cache package.json package-lock.json src index.html vite.config.ts tsconfig.json
    ```
-2. Pindahkan file `gummyhub-offline-bundle.tar.gz` ke staging server.
-3. Di staging server offline, ekstrak lalu install & build tanpa internet:
+2. Transfer `my-apps-offline-bundle.tar.gz` to the offline staging server.
+3. Extract, install from the local cache, and build offline:
    ```bash
-   tar -xzf gummyhub-offline-bundle.tar.gz
+   tar -xzf my-apps-offline-bundle.tar.gz
    npm ci --offline --cache .npm-cache
    npm run build
    ```
 
 ---
 
-## 5. Cara Edit Deskripsi Hover, Nama, Warna, dan URL Redirect
+## 5. Editing Hover Descriptions, Names, Colors, and Redirect URLs
 
-Semua konfigurasi ada di satu file: **`src/data/appsConfig.ts`**.
+All launcher configuration lives in one file: **`src/data/appsConfig.ts`**.
 
 ```ts
 {
   id: 'gummyjay',
   label: 'GummyJay',
-  description: 'Editor JSON dengan tab dan simpan sesi terakhir', // <-- teks saat hover
-  url: '/gummyjay/',                                           // <-- alamat redirect
-  accentHex: '#1D4ED8',                                        // <-- warna hover mode terang
-  accentDarkHex: '#60A5FA',                                    // <-- warna hover mode gelap
-  openInNewTab: false,                                         // <-- ubah true jika mau tab baru
+  description: 'Editor JSON dengan tab dan simpan sesi terakhir', // <-- text shown on hover
+  url: '/gummyjay/',                                           // <-- redirect URL
+  accentHex: '#1D4ED8',                                        // <-- light mode hover accent
+  accentDarkHex: '#60A5FA',                                    // <-- dark mode hover accent
+  openInNewTab: false,                                         // <-- set true to open in new tab
+  deployed: true,                                              // <-- set false to show "bread not cooked yet" page
 },
 ```
 
-- **Mengubah deskripsi hover**: edit properti `description`.
-- **Mengubah URL tujuan**: edit properti `url` (bisa subpath seperti `'/gummyjay/'` atau URL lengkap intranet seperti `'http://10.10.0.15:5174'`).
-- **Menambah aplikasi baru**: tambahkan 1 objek baru ke array `APPS_CONFIG` (grid otomatis menyesuaikan responsif).
+- **Change hover text:** edit the `description` property.
+- **Change target URL:** edit the `url` property (supports subpaths like `'/gummyjay/'` or full intranet URLs like `'http://10.10.0.15:5174'`).
+- **Mark an app as not live yet:** set `deployed: false` — clicking the tile opens the interactive *"Oops, the bread is not cooked yet."* page instead of a browser 404.
+- **Unknown or missing routes:** any missing path (e.g. `/missing-app`) routed to `index.html` by Nginx (`error_page 404 /index.html;`) also renders this friendly fallback page automatically.
+- **Add another app:** append a new object to the `APPS_CONFIG` array. The responsive grid adjusts automatically.
 
 ---
 
-## 6. Contoh Setup 1 Server Intranet / 1 Port (Nginx Subpath)
+## 6. Single Server / Single Port Intranet Setup (Nginx Subpaths)
 
-Jika semua aplikasi (`GummyHub`, `GummyJay`, `GummyFrog`, dll.) di-host pada satu server intranet dan satu port (`80` / `443`):
+If you host all applications (`My Apps Landing Page`, `GummyJay`, `GummyFrog`, etc.) on one intranet server and port (`80` / `443`):
 
-1. Di tiap repo aplikasi standalone (misalnya `gummyjay/vite.config.ts`), tambahkan `base`:
+1. Set the `base` path in each standalone app's `vite.config.ts` (for example in `gummyjay/vite.config.ts`):
    ```ts
    export default defineConfig({
      base: '/gummyjay/',
-     // ... konfigurasi lain
+     // ... other config
    });
    ```
-   Lalu jalankan `npm run build` di masing-masing repo.
-2. Pastikan key `localStorage` tiap aplikasi diberi prefix unik (misal `gummyjay_last_session`, `gummyfrog_last_session`) supaya cache tidak saling menimpa di satu domain intranet.
-3. Contoh konfigurasi Nginx:
+   Then run `npm run build` in each repository.
+2. Give each app a unique `localStorage` key prefix (e.g. `gummyjay_last_session`, `gummyfrog_last_session`) so caches do not overwrite each other under the same origin.
+3. Example Nginx config:
    ```nginx
    server {
      listen 80;
-     server_name intranet.kantor.local;
+     server_name intranet.company.local;
 
-     # Landing page utama
+     # Main landing page
      location / {
-       root /var/www/gummyhub;
+       root /var/www/my-apps-landing-page;
        try_files $uri $uri/ /index.html;
      }
 
-     # Aplikasi GummyJay
+     # GummyJay standalone app
      location /gummyjay/ {
        alias /var/www/gummyjay/;
        try_files $uri $uri/ /gummyjay/index.html;
      }
 
-     # Aplikasi GummyFrog
+     # GummyFrog standalone app
      location /gummyfrog/ {
        alias /var/www/gummyfrog/;
        try_files $uri $uri/ /gummyfrog/index.html;
@@ -161,39 +163,43 @@ Jika semua aplikasi (`GummyHub`, `GummyJay`, `GummyFrog`, dll.) di-host pada sat
    }
    ```
 
-*(Jika tiap aplikasi di-host di IP/port/subdomain terpisah, cukup isi `url` penuh di `src/data/appsConfig.ts` dan `localStorage` otomatis terisolasi oleh browser.)*
+*(If each app runs on its own IP, port, or subdomain, simply enter the full URL in `src/data/appsConfig.ts` — browsers isolate `localStorage` per origin automatically.)*
 
 ---
 
-## 7. Checklist Push ke GitHub
+## 7. GitHub Push Checklist
 
-Pastikan file berikut **tidak ikut** ter-commit (sudah diatur di `.gitignore`):
+Do **not** commit (already excluded by `.gitignore`):
 - `node_modules/`
 - `dist/`
-- `.env` (jika ada)
+- `.env` files
 
-Pastikan file berikut **ikut** ter-commit:
-- `package.json` dan `package-lock.json`
+Make sure to **commit**:
+- `package.json` and `package-lock.json`
 - `src/`, `index.html`, `vite.config.ts`, `tsconfig.json`, `README.md`
 
-Perintah push pertama kali:
+Initial push commands:
 
 ```bash
 git init
 git add .
 git commit -m "feat: offline department application launcher"
 git branch -M main
-git remote add origin https://github.com/<username>/<nama-repo>.git
+git remote add origin https://github.com/<username>/<repo-name>.git
 git push -u origin main
 ```
 
 ---
 
-## 8. Verifikasi & Perintah Pengembangan
+## 8. Development & Verification Commands
 
 ```bash
-npm run dev                        # Jalankan lokal (port 3000)
-npm run lint                       # Cek tipe TypeScript (tsc --noEmit)
-npm run build                      # Build statis offline ke dist/
-npx tsx --test src/utils/theme.test.ts  # Jalankan unit test tema & URL
+npm run dev                            # Start local dev server (port 3000)
+npm run lint                           # Type-check with TypeScript (tsc --noEmit)
+npm run build                          # Build offline static assets into dist/
+npx tsx --test src/utils/theme.test.ts # Run unit tests for theme & URL utilities
 ```
+
+---
+
+powered by ait studio

@@ -1,7 +1,8 @@
 import { type CSSProperties, type MouseEvent, useEffect, useState } from 'react';
-import { MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { APPS_CONFIG, type AppConfigItem } from './data/appsConfig';
+import { NotCookedPage } from './components/NotCookedPage';
 import {
   getNextTheme,
   resolveInitialTheme,
@@ -9,14 +10,20 @@ import {
   THEME_STORAGE_KEY,
   type ThemeMode,
 } from './utils/theme';
+import {
+  resolveRouteState,
+  shouldInterceptAppClick,
+  type RouteResolution,
+} from './utils/routeMatch';
 
 interface AppTileProps {
   app: AppConfigItem;
   theme: ThemeMode;
   index: number;
+  onOpenNotCooked: (app: AppConfigItem) => void;
 }
 
-function AppTile({ app, theme, index }: AppTileProps) {
+function AppTile({ app, theme, index, onOpenNotCooked }: AppTileProps) {
   const accentColor = theme === 'dark' ? app.accentDarkHex : app.accentHex;
   const href = sanitizeAppHref(app.url);
 
@@ -28,12 +35,20 @@ function AppTile({ app, theme, index }: AppTileProps) {
     e.currentTarget.style.setProperty('--my', `${y}px`);
   };
 
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (shouldInterceptAppClick(app)) {
+      e.preventDefault();
+      onOpenNotCooked(app);
+    }
+  };
+
   return (
     <motion.a
       href={href}
-      target={app.openInNewTab ? '_blank' : undefined}
-      rel={app.openInNewTab ? 'noopener noreferrer' : undefined}
+      target={app.deployed !== false && app.openInNewTab ? '_blank' : undefined}
+      rel={app.deployed !== false && app.openInNewTab ? 'noopener noreferrer' : undefined}
       onMouseMove={handleMouseMove}
+      onClick={handleClick}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -74,6 +89,10 @@ export default function App() {
     }
   });
 
+  const [route, setRoute] = useState<RouteResolution<AppConfigItem>>(() =>
+    resolveRouteState(window.location.pathname, APPS_CONFIG),
+  );
+
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -88,8 +107,31 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(resolveRouteState(window.location.pathname, APPS_CONFIG));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleToggleTheme = () => {
     setTheme((prev) => getNextTheme(prev));
+  };
+
+  const handleOpenNotCooked = (app: AppConfigItem) => {
+    const targetPath = app.url.startsWith('/') ? app.url : `/${app.id}/`;
+    window.history.pushState({}, '', targetPath);
+    setRoute({
+      view: 'not-cooked',
+      requestedPath: targetPath.replace(/\/+$/, '') || '/',
+      app,
+    });
+  };
+
+  const handleBackHome = () => {
+    window.history.pushState({}, '', '/');
+    setRoute({ view: 'home' });
   };
 
   return (
@@ -109,28 +151,47 @@ export default function App() {
           )}
         </button>
 
-        <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center"
-          >
-            <h1 className="font-display text-2xl font-semibold leading-[1.12] tracking-tight text-[var(--ink)] sm:text-4xl">
-              <span className="block">MY DEPARTMENT</span>
-              <span className="block">APPLICATION</span>
-            </h1>
-          </motion.div>
+        <AnimatePresence mode="wait">
+          {route.view === 'home' ? (
+            <motion.main
+              key="launcher-home"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-20"
+            >
+              <div className="text-center">
+                <h1 className="font-display text-2xl font-semibold leading-[1.12] tracking-tight text-[var(--ink)] sm:text-4xl">
+                  <span className="block">MY DEPARTMENT</span>
+                  <span className="block">APPLICATION</span>
+                </h1>
+              </div>
 
-          <nav
-            aria-label="Daftar aplikasi departemen"
-            className="mt-12 grid w-full max-w-[38rem] grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5"
-          >
-            {APPS_CONFIG.map((app, index) => (
-              <AppTile key={app.id} app={app} theme={theme} index={index} />
-            ))}
-          </nav>
-        </main>
+              <nav
+                aria-label="Daftar aplikasi departemen"
+                className="mt-12 grid w-full max-w-[38rem] grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5"
+              >
+                {APPS_CONFIG.map((app, index) => (
+                  <AppTile
+                    key={app.id}
+                    app={app}
+                    theme={theme}
+                    index={index}
+                    onOpenNotCooked={handleOpenNotCooked}
+                  />
+                ))}
+              </nav>
+            </motion.main>
+          ) : (
+            <NotCookedPage
+              app={route.app}
+              requestedPath={route.requestedPath}
+              theme={theme}
+              onBackHome={handleBackHome}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );

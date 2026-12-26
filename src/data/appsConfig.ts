@@ -20,12 +20,18 @@ export interface AppConfigItem {
   accentDarkHex: string;
   /** Opsional: set true jika ingin membuka aplikasi di tab baru */
   openInNewTab?: boolean;
+  /**
+   * Set `false` jika aplikasi belum di-deploy / belum aktif.
+   * Saat diklik, akan otomatis menampilkan halaman "Oops, the bread is not cooked yet."
+   */
+  deployed?: boolean;
 }
 
 /**
  * Sumber utama daftar tombol aplikasi departemen.
  * - Ubah teks hover: edit properti `description`.
  * - Ubah alamat aplikasi: edit properti `url`.
+ * - Tandai belum aktif: set `deployed: false`.
  * - Tambah aplikasi baru: tambahkan 1 objek baru di dalam array ini.
  */
 export const APPS_CONFIG: AppConfigItem[] = [
@@ -36,6 +42,7 @@ export const APPS_CONFIG: AppConfigItem[] = [
     url: '/gummyjay/',
     accentHex: '#1D4ED8',
     accentDarkHex: '#60A5FA',
+    deployed: true,
   },
   {
     id: 'gummyfrog',
@@ -44,6 +51,7 @@ export const APPS_CONFIG: AppConfigItem[] = [
     url: '/gummyfrog/',
     accentHex: '#146C43',
     accentDarkHex: '#34D399',
+    deployed: true,
   },
   {
     id: 'gummystore',
@@ -52,6 +60,7 @@ export const APPS_CONFIG: AppConfigItem[] = [
     url: '/gummystore/',
     accentHex: '#B45309',
     accentDarkHex: '#FBBF24',
+    deployed: false,
   },
   {
     id: 'gummyant',
@@ -60,6 +69,7 @@ export const APPS_CONFIG: AppConfigItem[] = [
     url: '/gummyant/',
     accentHex: '#334155',
     accentDarkHex: '#CBD5E1',
+    deployed: false,
   },
   {
     id: 'gummymark',
@@ -68,6 +78,7 @@ export const APPS_CONFIG: AppConfigItem[] = [
     url: '/gummymark/',
     accentHex: '#BE123C',
     accentDarkHex: '#FB7185',
+    deployed: false,
   },
   {
     id: 'gummybat',
@@ -76,5 +87,6 @@ export const APPS_CONFIG: AppConfigItem[] = [
     url: '/gummybat/',
     accentHex: '#0F766E',
     accentDarkHex: '#2DD4BF',
+    deployed: false,
   },
 ];
