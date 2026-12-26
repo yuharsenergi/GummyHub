@@ -1,24 +1,34 @@
 <!doctype html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GummyHub — GummyJay &amp; GummyFrog</title>
-    <meta name="description" content="Landing page interaktif yang menggabungkan GummyJay dan GummyFrog dengan transisi tab Framer Motion serta panduan menambah aplikasi baru." />
-    <meta property="og:title" content="GummyHub — GummyJay &amp; GummyFrog" />
-    <meta property="og:description" content="Landing page interaktif yang menggabungkan GummyJay dan GummyFrog dengan transisi tab Framer Motion serta panduan menambah aplikasi baru." />
+    <title>GummyHub — My Department Application</title>
+    <meta
+      name="description"
+      content="Portal peluncur aplikasi departemen yang ringan, adaptif, dan siap berjalan 100% offline di jaringan intranet."
+    />
+    <meta property="og:title" content="GummyHub — My Department Application" />
+    <meta
+      property="og:description"
+      content="Portal peluncur aplikasi departemen yang ringan, adaptif, dan siap berjalan 100% offline di jaringan intranet."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('gummyhub_theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
