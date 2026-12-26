@@ -1,0 +1,6 @@
+{
+  "name": "GummyHub",
+  "description": "Landing page interaktif yang menggabungkan GummyJay dan GummyFrog dengan transisi tab Framer Motion serta panduan menambah aplikasi baru.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
